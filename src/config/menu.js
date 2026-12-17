@@ -22,6 +22,7 @@ export const menuLiga = [
         children: [
             { label: "Lista Activa", icon: List, to: "/admin/equipos/lista" },
             { label: "Lista Histórica", icon: History, to: "/admin/equipos/historico" },
+            { label: "Dirigentes", icon: UserCog, to: "/admin/equipos/dirigentes" },
         ],
     },
     {

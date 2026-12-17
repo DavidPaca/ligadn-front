@@ -37,11 +37,13 @@ export function manejarErrorApi(error, opciones = {}) {
     }
 
     // 422 — validación o regla de negocio: { error, detalles: { campo: [mensajes] } }
-    if (status === 422 && data?.detalles && typeof data.detalles === 'object') {
+    // (los controladores nuevos usan el formato estándar de Laravel: { errors: { campo: [mensajes] } })
+    const detallesValidacion = data?.detalles || data?.errors;
+    if (status === 422 && detallesValidacion && typeof detallesValidacion === 'object') {
         const paraFormulario = [];
         const paraAviso = [];
 
-        Object.entries(data.detalles).forEach(([campo, mensajes]) => {
+        Object.entries(detallesValidacion).forEach(([campo, mensajes]) => {
             const texto = Array.isArray(mensajes) ? mensajes[0] : String(mensajes);
             const nombre = mapaCampos[campo] ?? campo;
 
@@ -75,7 +77,19 @@ export function manejarErrorApi(error, opciones = {}) {
         return;
     }
 
-    // 401 — no hay interceptor de response en ApiRest, así que se avisa aquí
+    // 403 — el usuario no tiene el permiso que pide la acción
+    if (status === 403) {
+        Swal.fire("Sin permiso", data?.message || "No tiene permiso para realizar esta acción.", "warning");
+        return;
+    }
+
+    // 409 — conflicto de negocio con un mensaje para el usuario (p. ej. la persona ya juega en otro equipo)
+    if (status === 409) {
+        Swal.fire(data?.error || titulo, data?.mensaje || data?.message || "La operación no se puede realizar.", "warning");
+        return;
+    }
+
+    // 401 — la sesión venció (el interceptor de ApiRest ya cerró la sesión local)
     if (status === 401) {
         Swal.fire("Sesión expirada", "Vuelva a iniciar sesión para continuar.", "warning");
         return;

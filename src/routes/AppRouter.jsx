@@ -9,6 +9,7 @@ import MainLayout from "../components/layout/admin/MainLayout";
 import DashboardPage from "../pages/admin/DashboardPage";
 import EquiposPage from "../pages/admin/equipo/EquiposPage";
 import EquiposHistoricoPage from "../pages/admin/equipo/EquipoHistoricoPage";
+import DirigentesPage from "../pages/admin/equipo/DirigentesPage";
 import VocaliaPage from "../pages/admin/vacalia/vocaliaPage";
 import VocaliaHistoricoPage from "../pages/admin/vacalia/VocaliaHistorico";
 import ChampionshipPage from "../pages/admin/championship/ChampionshipPage";
@@ -57,6 +58,7 @@ const AppRouter = () => {
                     <Route path="equipos" >
                         <Route path="lista" element={<EquiposPage />} />
                         <Route path="historico" element={<EquiposHistoricoPage />} />
+                        <Route path="dirigentes" element={<DirigentesPage />} />
                     </Route>
 
                     <Route path="jugadores" >
