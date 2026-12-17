@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import DataTableLib from "datatables.net";
 import "datatables.net-dt/css/dataTables.dataTables.css";
-import "../../styles/StylesAdmin.css";
+import "../../Styles/StylesAdmin.css";
 
 function DataTable({ children }) {
   const tableRef = useRef(null);

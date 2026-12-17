@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variables de entorno: cada máquina tiene su propio .env (ver .env.example)
+.env

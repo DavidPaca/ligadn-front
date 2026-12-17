@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 
 import { createChampionshipTeam } from "../../../services/ChampionshipTeamsService";
 import EscudoEquipo from "../../../components/ui/EscudoEquipo";
+import { useAuth } from "../../../context/AuthContext";
 
 const ETIQUETA_GENERO = { M: 'Masculino', F: 'Femenino' };
 
@@ -21,6 +22,9 @@ const ETIQUETA_GENERO = { M: 'Masculino', F: 'Femenino' };
 // (solo comprueba que los IDs existan), así que esas dos reglas se hacen aquí
 // o se crean inscripciones por encima del máximo sin que nadie avise.
 function PanelInscripcion({ detalle, disponibles, inscritosCount, onInscritos }) {
+    const { can } = useAuth();
+    const puedeEditar = can('torneos.editar');
+
     const [seleccionados, setSeleccionados] = useState([]);
     // Copia siempre sincrónica de `seleccionados`. `agregar`/`quitar` leen de
     // acá en vez del estado: dos clics muy seguidos (doble clic, un evento
@@ -270,7 +274,7 @@ function PanelInscripcion({ detalle, disponibles, inscritosCount, onInscritos })
                 <Button
                     type="primary"
                     loading={isSaving}
-                    disabled={seleccionados.length === 0}
+                    disabled={seleccionados.length === 0 || !puedeEditar}
                     onClick={inscribir}
                 >
                     {seleccionados.length > 1

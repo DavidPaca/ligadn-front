@@ -4,7 +4,7 @@ import {
     ArrowRight, Timer, CheckCircle2, AlertCircle,
     icons
 } from 'lucide-react';
-import '../../styles/StylesAdmin.css';
+import '../../Styles/StylesAdmin.css';
 import { getEquipo } from '../../services/EquipoService';
 import { getChampionship, getChampionshipAC } from '../../services/ChampionshipService';
 import { useNavigate } from 'react-router-dom';

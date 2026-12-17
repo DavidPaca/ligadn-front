@@ -11,11 +11,15 @@ import { getTournamentPhasesAll } from "../../../services/TournamentPhasesServic
 import { createChampionshipCategory } from "../../../services/ChampionshipCategoriesService";
 import { manejarErrorApi } from "../../../utils/apiErrors";
 import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
+import { useAuth } from "../../../context/AuthContext";
 
 // Camino de recuperación: torneos únicos que quedaron sin unidad de competencia
 // y por eso no pueden tener partidos. Se les pide fase y cupo.
 
 const ChampionshipUniqueSetupPage = () => {
+    const { can } = useAuth();
+    const puedeEditar = can('torneos.editar');
+
     const { championshipId } = useParams();
     const { irA } = useNavegacionTorneos();
     const [form] = Form.useForm();
@@ -149,6 +153,8 @@ const ChampionshipUniqueSetupPage = () => {
                             htmlType="submit"
                             size="large"
                             loading={isSaving}
+                            disabled={!puedeEditar}
+                            title={puedeEditar ? undefined : 'No tiene permiso para configurar torneos'}
                             icon={<Save size={18} />}
                         >
                             Guardar y entrar a la competencia

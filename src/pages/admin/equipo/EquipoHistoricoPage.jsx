@@ -4,11 +4,16 @@ import { Edit, Trash2, Plus, ShieldCheck, Eye, ImagePlus } from "lucide-react";
 import { getEquipo, createEquipo, updateEquipo, deleteEquipo } from "../../../services/EquipoService";
 import { ApiStorage } from "../../../services/ApiRest";
 import Swal from "sweetalert2";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 const { Search, TextArea } = Input;
 
 function EquiposPage() {
+  // Todos ven la pantalla; solo quien tiene el permiso ve crear, editar y eliminar
+  const { can } = useAuth();
+  const puedeEditar = can('equipos.editar');
+
   const [equiposData, setEquiposData] = useState([]); // Base de datos completa
   const [filteredData, setFilteredData] = useState([]); // Datos que se muestran (filtrados)
   const [isLoading, setIsLoading] = useState(true);
@@ -241,12 +246,14 @@ function EquiposPage() {
           <Tooltip title="Ver Imagen">
             <Button type="text" icon={<Eye size={16} />} disabled={!record.imagen} onClick={() => openImageModal(record)} />
           </Tooltip>
+          {puedeEditar && (<>
           <Tooltip title="Editar">
             <Button type="text" icon={<Edit size={16} />} onClick={() => openEditModal(record)} />
           </Tooltip>
           <Tooltip title="Eliminar">
             <Button type="text" danger icon={<Trash2 size={16} />} onClick={() => EquipoDelete(record.equipo_id)} />
           </Tooltip>
+          </>)}
         </Space>
       ),
     },
@@ -271,6 +278,7 @@ function EquiposPage() {
             onSearch={handleSearch}
             onChange={(e) => handleSearch(e.target.value)}
           />
+          {puedeEditar && (
           <Button
             type="primary"
             className="btn-add-equipo"
@@ -279,6 +287,7 @@ function EquiposPage() {
           >
             Nuevo Equipo
           </Button>
+          )}
         </div>
       </div>
 

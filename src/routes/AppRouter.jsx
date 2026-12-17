@@ -25,14 +25,9 @@ import EquiposCompetenciaPage from "../pages/competencia/equipos/EquiposCompeten
 import FixturePage from "../pages/competencia/fixture/FixturePage";
 import ConfiguracionPage from "../pages/competencia/configuracion/ConfiguracionPage";
 
-// Componente para proteger rutas
-const ProtectedRoute = ({ children }) => {
-    const token = localStorage.getItem('token_liga');
-    if (!token) {
-        return <Navigate to="/Ingresar" replace />;
-    }
-    return children;
-};
+/////////// CONFIGURACIÓN Y SEGURIDAD ///////////
+import UsuariosPage from "../pages/admin/configuracion/UsuariosPage";
+import ProtectedRoute from "./ProtectedRoute";
 
 const AppRouter = () => {
 
@@ -47,7 +42,8 @@ const AppRouter = () => {
                 </Route>
 
                 {/* Rutas admin — SCOPE LIGA (sidebar global) */}
-                <Route path="/admin" element={<MainLayout />}>
+                <Route path="/admin" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                    <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<DashboardPage />} />
                     {/* Las URLs de este bloque se generan desde resolverAccion() en utils/navegacionTorneos */}
                     <Route path="torneos">
@@ -64,7 +60,9 @@ const AppRouter = () => {
                     </Route>
 
                     <Route path="jugadores" >
-                        <Route path="nuevo-juagador" element={<PlayerPage />} />
+                        <Route path="nuevo-jugador" element={<ProtectedRoute permiso="jugadores.editar"><PlayerPage /></ProtectedRoute>} />
+                        {/* URL anterior (tenía un error de tipeo): se redirige para no romper marcadores */}
+                        <Route path="nuevo-juagador" element={<Navigate to="../nuevo-jugador" replace />} />
                         <Route path="listar-jugadores" element={<PlayerListPage />} />
                     </Route>
 
@@ -75,6 +73,10 @@ const AppRouter = () => {
                     <Route path="categorias">
                         <Route path="categorias-activas" element={<CategoryPage />} />
                     </Route>
+
+                    <Route path="configuracion">
+                        <Route path="usuarios" element={<ProtectedRoute permiso="usuarios.editar"><UsuariosPage /></ProtectedRoute>} />
+                    </Route>
                 </Route>
 
                 {/* SCOPE COMPETENCIA — fuera de MainLayout a propósito:
@@ -82,7 +84,7 @@ const AppRouter = () => {
                     Es la misma pantalla para torneos únicos y por categorías. */}
                 <Route
                     path="/admin/torneos/:championshipId/competencia/:unitId"
-                    element={<CompetenciaLayout />}
+                    element={<ProtectedRoute><CompetenciaLayout /></ProtectedRoute>}
                 >
                     <Route index element={<InicioPage />} />
                     <Route path="equipos" element={<EquiposCompetenciaPage />} />

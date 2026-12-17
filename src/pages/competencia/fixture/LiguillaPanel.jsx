@@ -7,6 +7,7 @@ import ModalPartido from "./ModalPartido";
 import EscudoEquipo from "../../../components/ui/EscudoEquipo";
 import { generateEliminatoria, getEliminatoria, deleteEliminatoria } from "../../../services/MatchService";
 import { manejarErrorApi } from "../../../utils/apiErrors";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 
@@ -28,6 +29,9 @@ const ETIQUETA_ESTADO = {
 // (`home_from_match_id` / `away_from_match_id`). El ganador avanza solo desde
 // Vocalía cuando cierra el partido — acá no hay ninguna acción para eso.
 function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
+    const { can } = useAuth();
+    const puedeEditar = can('fixture.editar');
+
     const [cuadro, setCuadro] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isGenerando, setIsGenerando] = useState(false);
@@ -181,9 +185,11 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                         </div>
                     }
                 >
+                    {puedeEditar && (
                     <Button type="primary" icon={<Zap size={16} />} loading={isGenerando} onClick={generar}>
                         Generar eliminatoria
                     </Button>
+                    )}
                 </Empty>
             </Card>
         );
@@ -251,6 +257,7 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                                     </div>
 
                                     <div className="fixture-partido__acciones">
+                                        {puedeEditar && (
                                         <Tooltip title={p.can_edit === false
                                             ? 'El partido ya se jugó: se edita desde Vocalía'
                                             : 'Reprogramar'}>
@@ -263,6 +270,7 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                                                 />
                                             </span>
                                         </Tooltip>
+                                        )}
                                     </div>
                                 </article>
                             );
@@ -271,6 +279,7 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                 ))}
             </Card>
 
+            {puedeEditar && (
             <Card
                 title={<Text type="danger" strong>Zona de peligro</Text>}
                 style={{ marginTop: 20, borderColor: '#fecaca' }}
@@ -287,6 +296,7 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                     </Button>
                 </div>
             </Card>
+            )}
 
             <ModalPartido
                 open={modalAbierto}

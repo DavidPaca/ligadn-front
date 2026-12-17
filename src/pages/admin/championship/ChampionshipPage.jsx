@@ -9,11 +9,16 @@ import { getChampionshipAC, createChampionship, updateChampionship, deleteChampi
 import { getTournamentPhasesAll } from "../../../services/TournamentPhasesService";
 import { manejarErrorApi } from "../../../utils/apiErrors";
 import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 const { Search, TextArea } = Input;
 
 const ChampionshipPage = () => {
+  // Todos ven la pantalla; solo quien tiene el permiso ve crear, editar y eliminar
+  const { can } = useAuth();
+  const puedeEditar = can('torneos.editar');
+
     const { irA } = useNavegacionTorneos();
 
     const [dataList, setDataList] = useState([]);
@@ -225,6 +230,7 @@ const ChampionshipPage = () => {
                     {/* El backend decide etiqueta y destino: la columna es idéntica para los dos tipos */}
                     <BotonAccion nav={record.primary_action} type="primary" ghost size="small" />
 
+                    {puedeEditar && (<>
                     <Tooltip title="Editar">
                         <Button type="text" icon={<Edit size={16} />} onClick={() => openEditModal(record)} />
                     </Tooltip>
@@ -232,6 +238,7 @@ const ChampionshipPage = () => {
                     <Tooltip title="Eliminar">
                         <Button type="text" danger icon={<Trash2 size={16} />} onClick={() => dataRowDelete(record.championship_id)} />
                     </Tooltip>
+                    </>)}
                 </Space>
             ),
         },
@@ -256,6 +263,7 @@ const ChampionshipPage = () => {
                         onSearch={handleSearch}
                         onChange={(e) => handleSearch(e.target.value)}
                     />
+                    {puedeEditar && (
                     <Button
                         type="primary"
                         className="btn-add-equipo"
@@ -264,6 +272,7 @@ const ChampionshipPage = () => {
                     >
                         Nuevo Torneo
                     </Button>
+                    )}
                 </div>
             </div>
 

@@ -4,7 +4,7 @@ import { UserPlus, Users, IdCard, Calendar, Trophy, Save, XCircle } from 'lucide
 import { getEquipo } from '../../../services/EquipoService';
 import { createPlayer } from '../../../services/PlayerService';
 import Swal from 'sweetalert2';
-import '../../../styles/PlayerPage.css';
+import '../../../Styles/PlayerPage.css';
 
 const { Option, OptGroup } = Select;
 

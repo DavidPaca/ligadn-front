@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import apiRest from "../../../services/ApiRest";
+import { useAuth } from "../../../context/AuthContext";
 import { Menu, Bell, User, Settings, LogOut, ChevronDown } from "lucide-react";
 
 function Navbar({ toggleSidebar }) {
@@ -11,8 +11,9 @@ function Navbar({ toggleSidebar }) {
   //**********************                      Obtencion Data                   *********************/
   //                      *******************************************************
 
-  /////////// ONTENCION DATOS USUARIO QUE GUARDAMOS EN EL LOGIN ///////////
-  const userData = JSON.parse(localStorage.getItem('user_info')) || { nombre: 'Admin', rol: 'Usuario' };
+  /////////// DATOS DEL USUARIO DE LA SESIÓN ///////////
+  const { user, roles, logout } = useAuth();
+  const rolesTexto = roles.length ? roles.map((r) => r.charAt(0) + r.slice(1).toLowerCase()).join(" · ") : "Usuario";
 
   /////////// MOSTRAR MENU EN PANTALLAS PEQUEÑAS ///////////
   const toggleDropdown = () => {
@@ -21,19 +22,8 @@ function Navbar({ toggleSidebar }) {
 
   /////////// CERRAR SESIÓN ///////////
   const handleLogout = async () => {
-    try {
-      // 1. Avisamos a Laravel (Opcional pero recomendado para seguridad)
-      await apiRest.post('/logout');
-    } catch (error) {
-      console.error("Error al cerrar sesión en el servidor", error);
-    } finally {
-      // 2. Limpiamos TODA la data local (aunque falle el servidor, el usuario debe salir)
-      localStorage.removeItem('token_liga');
-      localStorage.removeItem('user_info');
-      
-      // 3. Redirigimos al inicio o al login público
-      navigate('/Ingresar');
-    }
+    await logout();
+    navigate('/Ingresar');
   };
 
   return (
@@ -52,8 +42,8 @@ function Navbar({ toggleSidebar }) {
         {/* Contenedor del Usuario y Dropdown */}
         <div className="user-menu-container" onClick={toggleDropdown}>
           <div className="user-text">
-            <span className="user-name">{userData.nombre}</span>
-            <span className="user-role">{userData.rol}</span>
+            <span className="user-name">{user?.nombre || 'Usuario'}</span>
+            <span className="user-role">{rolesTexto}</span>
           </div>
 
           <div className="user-avatar">

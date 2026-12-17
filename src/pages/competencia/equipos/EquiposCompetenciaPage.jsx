@@ -9,6 +9,7 @@ import EscudoEquipo from "../../../components/ui/EscudoEquipo";
 import { getEquipo } from "../../../services/EquipoService";
 import { getTeamsByUnit, deleteChampionshipTeam } from "../../../services/ChampionshipTeamsService";
 import { manejarErrorApi } from "../../../utils/apiErrors";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 
@@ -23,6 +24,9 @@ const ETIQUETA_GENERO = { M: 'Masculino', F: 'Femenino' };
 // El panel NO desaparece cuando ya hay equipos: siempre entra un equipo tarde.
 // Lo que cierra la inscripción es el cupo lleno, no "ya hay uno".
 const EquiposCompetenciaPage = () => {
+    const { can } = useAuth();
+    const puedeEditar = can('torneos.editar');
+
     const { detalle, recargarDetalle } = useOutletContext();
 
     const [inscritos, setInscritos] = useState([]);
@@ -144,7 +148,7 @@ const EquiposCompetenciaPage = () => {
             title: 'Acciones',
             key: 'acciones',
             align: 'right',
-            render: (_, fila) => (
+            render: (_, fila) => puedeEditar && (
                 <Tooltip title="Retirar de la competencia">
                     <Button
                         type="text"
@@ -177,7 +181,7 @@ const EquiposCompetenciaPage = () => {
                     </p>
                 </div>
 
-                {inscritosCount > 0 && (
+                {inscritosCount > 0 && puedeEditar && (
                     <div className="header-actions">
                         <Tooltip title={sinCupo ? 'El cupo está completo' : ''}>
                             <span>

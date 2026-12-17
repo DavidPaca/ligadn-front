@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiRest from '../../services/ApiRest'; // Tu instancia de Axios
-import '../../styles/Login.css';
+import { useAuth } from '../../context/AuthContext';
+import '../../Styles/Login.css';
 
 const LoginPage = () => {
     const [credentials, setCredentials] = useState({ email: '', password: '' });
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { login } = useAuth();
 
     const handleChange = (e) => {
         setCredentials({
@@ -24,10 +26,8 @@ const LoginPage = () => {
         try {
             const response = await apiRest.post('/login', credentials);
             
-            // Guardamos el token con el mismo nombre que usa el Interceptor
-            localStorage.setItem('token_liga', response.data.data.token);
-            // Guardamos datos del usuario para mostrar en el Navbar/Sidebar
-            localStorage.setItem('user_info', JSON.stringify(response.data.data.user));
+            // Guarda token, usuario, roles y permisos en la sesión
+            login(response.data.data.token, response.data.data.user);
 
             navigate('/admin/dashboard');
         } catch (err) {

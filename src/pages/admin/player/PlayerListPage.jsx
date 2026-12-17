@@ -6,12 +6,17 @@ import { Edit, Trash2, Plus, ShieldCheck } from "lucide-react";
 
 import { getEquipo } from '../../../services/EquipoService';
 import { getPlayerbyTeam } from '../../../services/PlayerService';
+import { useAuth } from "../../../context/AuthContext";
 // import { data } from 'jquery';
 
 const { Text } = Typography;
 const { Search, TextArea } = Input;
 
 function PlayerListPage() {
+  // Todos ven la pantalla; solo quien tiene el permiso ve crear, editar y eliminar
+  const { can } = useAuth();
+  const puedeEditar = can('jugadores.editar');
+
     const [equipoData, setEquipoData] = useState([]);
     const [playerData, setPlayerData] = useState([]); // Base de datos completa
     const [filteredData, setFilteredData] = useState([]); // Datos que se muestran (filtrados)
@@ -145,12 +150,14 @@ function PlayerListPage() {
             key: 'acciones',
             render: (_, record) => (
                 <Space size="middle">
+                    {puedeEditar && (<>
                     <Tooltip title="Editar">
                         <Button type="text" icon={<Edit size={16} />} onClick={() => openEditModal(record)} />
                     </Tooltip>
                     <Tooltip title="Eliminar">
                         <Button type="text" danger icon={<Trash2 size={16} />} onClick={() => VocaliaDelete(record.vocalia_id)} />
                     </Tooltip>
+                    </>)}
                 </Space>
             ),
         },
@@ -174,6 +181,7 @@ function PlayerListPage() {
                         onSearch={handleSearch}
                         onChange={(e) => handleSearch(e.target.value)}
                     />
+                    {puedeEditar && (
                     <Button
                         type="primary"
                         className="btn-add-equipo"
@@ -182,6 +190,7 @@ function PlayerListPage() {
                     >
                         Nuevo Jugador
                     </Button>
+                    )}
                 </div>
             </div>
 

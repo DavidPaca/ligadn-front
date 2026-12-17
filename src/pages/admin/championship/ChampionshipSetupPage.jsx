@@ -15,10 +15,14 @@ import { getChampionshipCategoriesByID, createChampionshipCategory, deleteChampi
 import { manejarErrorApi } from "../../../utils/apiErrors";
 import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
 import { requiereClasificados } from "../../../utils/formatoTorneo";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 
 const ChampionshipSetupPage = () => {
+    const { can } = useAuth();
+    const puedeEditar = can('torneos.editar');
+
     const { championshipId } = useParams();
     const { irA } = useNavegacionTorneos();
     const [form] = Form.useForm();
@@ -199,6 +203,7 @@ const ChampionshipSetupPage = () => {
                 // Sin stopPropagation, editar o eliminar dispararía también la
                 // navegación de la fila
                 <Space size="small" onClick={(e) => e.stopPropagation()}>
+                    {puedeEditar && (<>
                     <Tooltip title="Editar fase y cupo">
                         <Button type="text" icon={<Edit size={16} />} onClick={() => openEditModal(record)} />
                     </Tooltip>
@@ -219,6 +224,7 @@ const ChampionshipSetupPage = () => {
                             />
                         </span>
                     </Tooltip>
+                    </>)}
 
                     <Tooltip title={record.primary_action?.label || 'Entrar a la competencia'}>
                         <ChevronRight size={18} className="fila-entrar__chevron" />
@@ -246,6 +252,7 @@ const ChampionshipSetupPage = () => {
             </div>
 
             <Card title="Agregar categoría al campeonato">
+                {puedeEditar && (
                 <Form form={form} layout="vertical" onFinish={dataRowCreate}>
                     <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
                         <Form.Item
@@ -321,6 +328,7 @@ const ChampionshipSetupPage = () => {
                         </Form.Item>
                     </div>
                 </Form>
+                )}
 
                 <Table
                     dataSource={championshipCategories}

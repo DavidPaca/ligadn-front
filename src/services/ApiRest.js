@@ -21,4 +21,19 @@ apiRest.interceptors.request.use(config => {
     return config;
 });
 
+// Token vencido o revocado (por ejemplo, usuario desactivado): se cierra la sesión local.
+// AuthContext escucha el evento y ProtectedRoute lleva al login.
+apiRest.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const url = error.config?.url || '';
+        if (error.response?.status === 401 && !url.endsWith('/login')) {
+            localStorage.removeItem('token_liga');
+            localStorage.removeItem('user_info');
+            window.dispatchEvent(new Event('auth:expirada'));
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default apiRest;

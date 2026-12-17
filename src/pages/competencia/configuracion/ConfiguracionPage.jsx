@@ -9,6 +9,7 @@ import { updateChampionshipCategory, deleteChampionshipCategory } from "../../..
 import { manejarErrorApi } from "../../../utils/apiErrors";
 import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
 import { requiereClasificados } from "../../../utils/formatoTorneo";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 
@@ -20,6 +21,9 @@ const { Text } = Typography;
 // La zona de peligro dice qué se lleva por delante con números reales:
 // "¿Está seguro?" no informa nada, "borra 66 partidos" sí.
 const ConfiguracionPage = () => {
+    const { can } = useAuth();
+    const puedeEditar = can('torneos.editar');
+
     const { detalle, recargarDetalle } = useOutletContext();
     const { irA } = useNavegacionTorneos();
     const [form] = Form.useForm();
@@ -132,7 +136,7 @@ const ConfiguracionPage = () => {
                 title={<Space><Settings size={17} /> Competencia</Space>}
                 style={{ maxWidth: 760 }}
             >
-                <Form form={form} layout="vertical" onFinish={guardar}>
+                <Form form={form} layout="vertical" onFinish={guardar} disabled={!puedeEditar}>
                     <Row gutter={[20, 0]}>
                         <Col xs={24} md={14}>
                             <Form.Item
@@ -197,6 +201,7 @@ const ConfiguracionPage = () => {
                         El cupo no puede quedar por debajo de los {detalle.teams_count ?? 0} equipos ya inscritos.
                     </Text>
 
+                    {puedeEditar && (
                     <Button
                         type="primary"
                         htmlType="submit"
@@ -205,9 +210,11 @@ const ConfiguracionPage = () => {
                     >
                         Guardar cambios
                     </Button>
+                    )}
                 </Form>
             </Card>
 
+            {puedeEditar && (
             <Card
                 title={<Text type="danger" strong>Zona de peligro</Text>}
                 style={{ maxWidth: 760, marginTop: 20, borderColor: '#fecaca' }}
@@ -230,6 +237,7 @@ const ConfiguracionPage = () => {
                     </Button>
                 </div>
             </Card>
+            )}
         </>
     );
 };

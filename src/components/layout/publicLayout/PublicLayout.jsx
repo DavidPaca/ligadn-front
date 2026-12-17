@@ -1,4 +1,4 @@
-import PublicNavbar from "./PublicNavBar";
+import PublicNavbar from "./PublicNavbar";
 import { Outlet } from "react-router-dom";
 
 function PublicLayout() {

@@ -4,11 +4,16 @@ import { Table, Button, Space, Tooltip, Tag, Typography, Input, Form, Modal, Pop
 import { Edit, Trash2, Plus, ShieldCheck } from "lucide-react";
 import { getVocalia, createVocalia, updateVocalia, deleteVocalia } from "../../../services/VocaliaService";
 import Swal from "sweetalert2";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 const { Search, TextArea } = Input;
 
 function VocaliaPage() {
+  // Todos ven la pantalla; solo quien tiene el permiso ve crear, editar y eliminar
+  const { can } = useAuth();
+  const puedeEditar = can('tarifas.editar');
+
     const [vocaliaData, setVocaliaData] = useState([]); // Base de datos completa
     const [filteredData, setFilteredData] = useState([]); // Datos que se muestran (filtrados)
     const [isLoading, setIsLoading] = useState(true);
@@ -149,12 +154,14 @@ function VocaliaPage() {
             key: 'acciones',
             render: (_, record) => (
                 <Space size="middle">
+                    {puedeEditar && (<>
                     <Tooltip title="Editar">
                         <Button type="text" icon={<Edit size={16} />} onClick={() => openEditModal(record)} />
                     </Tooltip>
                     <Tooltip title="Eliminar">
                         <Button type="text" danger icon={<Trash2 size={16} />} onClick={() => VocaliaDelete(record.vocalia_id)} />
                     </Tooltip>
+                    </>)}
                 </Space>
             ),
         },
@@ -179,6 +186,7 @@ function VocaliaPage() {
                         onSearch={handleSearch}
                         onChange={(e) => handleSearch(e.target.value)}
                     />
+                    {puedeEditar && (
                     <Button
                         type="primary"
                         className="btn-add-equipo"
@@ -187,6 +195,7 @@ function VocaliaPage() {
                     >
                         Nueva Vocalía
                     </Button>
+                    )}
                 </div>
             </div>
 

@@ -35,7 +35,8 @@
 // export default App
 
 import { Routes, Route } from "react-router-dom";
-import AppRouter from "./routes/appRouter";
+import AppRouter from "./routes/AppRouter";
+import { AuthProvider } from "./context/AuthContext";
 import PublicLayout from "./components/layout/publicLayout/PublicLayout";
 
 function App() {  
@@ -45,7 +46,11 @@ function App() {
   //     <Route path="/*" element={<AppRouter />} />
   //   </Routes>
   // );
-  return <AppRouter />;
+  return (
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
+  );
 }
 
 export default App;

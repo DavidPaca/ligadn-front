@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import "../../styles/carrousel.css";
+import "../../Styles/Carrousel.css";
 const slides = [
   {
     image: "https://images.unsplash.com/photo-1522778034537-20a2486be803?q=80&w=1920&auto=format&fit=crop",

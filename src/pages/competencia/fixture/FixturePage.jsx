@@ -16,6 +16,7 @@ import { getEquipo } from "../../../services/EquipoService";
 import { manejarErrorApi } from "../../../utils/apiErrors";
 import { incluyeEliminatoria } from "../../../utils/formatoTorneo";
 import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
+import { useAuth } from "../../../context/AuthContext";
 
 const { Text } = Typography;
 
@@ -42,6 +43,9 @@ const formatoHora = (hora) => hora ? String(hora).slice(0, 5) : null;
 // (cuenta los goles de match_details) y acá es de solo lectura: cerrar un
 // partido es de Vocalía.
 const FixturePage = () => {
+    const { can } = useAuth();
+    const puedeEditar = can('fixture.editar');
+
     const { detalle, recargarDetalle } = useOutletContext();
     const { irA } = useNavegacionTorneos();
 
@@ -336,6 +340,7 @@ const FixturePage = () => {
                     </div>
                     <div className="header-actions">
                         {botonVolver}
+                        {puedeEditar && (
                         <Button
                             icon={<Plus size={16} />}
                             onClick={() => { setPartidoEditando(null); setModalAbierto(true); }}
@@ -343,6 +348,7 @@ const FixturePage = () => {
                         >
                             Agregar partido a mano
                         </Button>
+                        )}
                     </div>
                 </div>
 
@@ -353,7 +359,7 @@ const FixturePage = () => {
                         <Empty description="Inscriba al menos 2 equipos para generar el fixture" />
                     </Card>
                 ) : (
-                    <PanelGenerar detalle={detalle} equipos={equipos} onGenerado={refrescar} />
+                    puedeEditar ? <PanelGenerar detalle={detalle} equipos={equipos} onGenerado={refrescar} /> : <Card><Empty description="El fixture todavía no se ha generado" /></Card>
                 )}
 
                 <ModalPartido
@@ -382,9 +388,11 @@ const FixturePage = () => {
                 </div>
                 <div className="header-actions">
                     {botonVolver}
+                    {puedeEditar && (
                     <Button icon={<Plus size={16} />} onClick={() => { setPartidoEditando(null); setModalAbierto(true); }}>
                         Agregar partido
                     </Button>
+                    )}
                 </div>
             </div>
 
@@ -426,7 +434,7 @@ const FixturePage = () => {
             />
 
             {legSeleccionado === 2 && !conteoPorLeg[2] ? (
-                <PanelGenerar
+                puedeEditar ? (<PanelGenerar
                     key="vuelta"
                     modo="vuelta"
                     detalle={detalle}
@@ -434,7 +442,7 @@ const FixturePage = () => {
                     inicioSugerido={sugerenciaVuelta.inicio}
                     diasSugeridos={sugerenciaVuelta.dias}
                     onGenerado={refrescar}
-                />
+                />) : <Card><Empty description="La 2ª fase (vuelta) todavía no se ha generado" /></Card>
             ) : (
             <Card
                 className="fixture-lista"
@@ -541,6 +549,7 @@ const FixturePage = () => {
                                     </div>
 
                                     <div className="fixture-partido__acciones">
+                                        {puedeEditar && (<>
                                         <Tooltip title={p.can_edit === false
                                             ? 'El partido ya se jugó: se edita desde Vocalía'
                                             : 'Reprogramar'}>
@@ -566,6 +575,7 @@ const FixturePage = () => {
                                                 />
                                             </span>
                                         </Tooltip>
+                                        </>)}
                                     </div>
                                 </article>
                             );
@@ -575,6 +585,7 @@ const FixturePage = () => {
             </Card>
             )}
 
+            {puedeEditar && (
             <Card
                 title={<Text type="danger" strong>Zona de peligro</Text>}
                 style={{ marginTop: 20, borderColor: '#fecaca' }}
@@ -607,6 +618,7 @@ const FixturePage = () => {
                     </div>
                 )}
             </Card>
+            )}
 
             <ModalPartido
                 open={modalAbierto}

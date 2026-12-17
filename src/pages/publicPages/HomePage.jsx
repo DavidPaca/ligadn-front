@@ -1,5 +1,5 @@
 import Carousel from "../../components/ui/Carousel";
-import "../../styles/HomePage.css";
+import "../../Styles/HomePage.css";
 
 function HomePage() {
   return (
