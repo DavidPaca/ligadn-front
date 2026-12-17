@@ -12,6 +12,7 @@ function PlayerPage() {
     const [form] = Form.useForm();
     const [isLoading, setIsLoading] = useState(false);
     const [equipos, setEquipos] = useState([]);
+    const [selectedGender, setSelectedGender] = useState(null);
 
     /////////// CARGAR EQUIPOS ///////////
     useEffect(() => {
@@ -26,6 +27,11 @@ function PlayerPage() {
         };
         cargarEquipos();
     }, []);
+
+    /////////// FILTRAR EQUIPOS POR GÉNERO ///////////
+    const equiposFiltrados = selectedGender
+        ? equipos.filter(eq => eq.genre === selectedGender)
+        : equipos;
 
     /////////// INSERCION DE JUGADOR ///////////
     const PlayerCreate = async (values) => {
@@ -79,20 +85,45 @@ function PlayerPage() {
                     className="player-form"
                 >
                     <Row gutter={[24, 0]}>
+                        {/* Género del jugador */}
+                        <Col xs={24} md={12}>
+                            <Form.Item
+                                name="gender"
+                                label="Género"
+                                rules={[{ required: true, message: 'Seleccione el género' }]}
+                            >
+                                <Select
+                                    placeholder="Seleccione género"
+                                    size="large"
+                                    onChange={(value) => {
+                                        setSelectedGender(value);
+                                        form.setFieldValue('equipo_id', undefined);
+                                    }}
+                                >
+                                    <Option value="M">Masculino</Option>
+                                    <Option value="F">Femenino</Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+
                         {/* Selección de Equipo */}
-                        <Col span={24}>
+                        <Col xs={24} md={12}>
                             <Form.Item
                                 name="equipo_id"
                                 label={<Space><Users size={16} /> Equipo al que pertenece</Space>}
                                 rules={[{ required: true, message: 'Selecciona un equipo' }]}
                             >
-                                <Select placeholder="Seleccione un equipo..." size="large">
-                                    {equipos.map(eq => (
-                                        <Option key={eq.equipo_id} value={eq.equipo_id}>
-                                            {eq.nombre_completo}
-                                        </Option>
-                                    ))}
-                                </Select>
+                                <Select
+                                    placeholder={selectedGender ? "Seleccione un equipo..." : "Primero seleccione el género"}
+                                    size="large"
+                                    showSearch
+                                    disabled={!selectedGender}
+                                    optionFilterProp="label"
+                                    options={equiposFiltrados.map(eq => ({
+                                        value: eq.equipo_id,
+                                        label: eq.nombre_completo,
+                                    }))}
+                                />
                             </Form.Item>
                         </Col>
 

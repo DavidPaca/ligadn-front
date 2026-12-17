@@ -107,6 +107,16 @@ function PlayerListPage() {
             },
         },
         {
+            title: 'Género',
+            dataIndex: 'gender',
+            key: 'gender',
+            render: (gender) => {
+                const color = gender === 'M' ? 'geekblue' : 'pink';
+                const texto = gender === 'M' ? 'Masculino' : gender === 'F' ? 'Femenino' : '-';
+                return <Tag color={color}>{texto}</Tag>;
+            }
+        },
+        {
             title: '# de camiseta',
             dataIndex: 'shirt_number',
             key: 'shirt_number',
@@ -187,17 +197,18 @@ function PlayerListPage() {
                 <Select
                     showSearch
                     placeholder="Seleccione un equipo"
-                    optionFilterProp="children"
+                    optionFilterProp="label"
                     style={{ width: '100%' }}
                     allowClear
-                    onChange={handleTeamChange} // Ejecuta la función cada vez que el usuario escoge un equipo
-                >
-                    {equipoData.map(team => (
-                        <Select.Option key={team.equipo_id} value={team.equipo_id}>
-                            {team.nombre_completo}
-                        </Select.Option>
-                    ))}
-                </Select>
+                    onChange={handleTeamChange}
+                    options={equipoData.map(team => {
+                        const generoLabel = team.genre === 'M' ? '[♂ Masculino]' : team.genre === 'F' ? '[♀ Femenino]' : '';
+                        return {
+                            value: team.equipo_id,
+                            label: `${team.nombre_completo} ${generoLabel}`,
+                        };
+                    })}
+                />
             </div>
 
             {/* DataTable */}

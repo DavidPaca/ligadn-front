@@ -15,6 +15,19 @@ const getChampionshipCategoriesByID = async (championship_id) => {
     }
 };
 
+// Detalle de una unidad de competencia: display_name, breadcrumb, menu contextual, next_step y back.
+// Es el mismo endpoint para torneos únicos y por categorías; el backend calcula la diferencia.
+// La respuesta viene envuelta en { data: {...} }: se desenvuelve aquí.
+const getChampionshipCategoryDetail = async (championship_category_id) => {
+    try {
+        const response = await apiRest.get(`/championship-category-detail/${championship_category_id}`);
+        return response.data.data;
+    } catch (error) {
+        console.error("Error al obtener el detalle de la competencia:", error);
+        throw error;
+    }
+};
+
 const createChampionshipCategory = async (data) => {
     try {
         // Laravel devuelve la data en response.data
@@ -48,4 +61,4 @@ const deleteChampionshipCategory = async (championship_category_id) => {
     }
 };
 
-export {getChampionshipCategoriesByID, createChampionshipCategory, updateChampionshipCategory, deleteChampionshipCategory};
+export {getChampionshipCategoriesByID, getChampionshipCategoryDetail, createChampionshipCategory, updateChampionshipCategory, deleteChampionshipCategory};

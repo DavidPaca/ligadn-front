@@ -5,11 +5,10 @@ import {
     icons
 } from 'lucide-react';
 import '../../styles/StylesAdmin.css';
-import TournamentCreatePage from './championship/TournamentCreatePage';
-import CreateTournamentModal from './modals/CreateTournamentModal';
 import { getEquipo } from '../../services/EquipoService';
 import { getChampionship, getChampionshipAC } from '../../services/ChampionshipService';
-import { Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { RUTA_LISTADO } from '../../utils/navegacionTorneos';
 import Swal from 'sweetalert2';
 import { Spin } from 'antd';
 import { LoadingOutlined } from '@ant-design/icons';
@@ -24,8 +23,7 @@ const tournaments = [
 ];
 
 function DashboardPage() {
-    // const navigate = useNavigate(); // Inicializamos el navegador
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const navigate = useNavigate();
     const [dataListEquipos, setDataListEquipos] = useState([]); // Datos que se muestran (filtrados)
     const [dataListChampionshipAC, setDataListChampionshipAC] = useState([]);
     const [countFinalizados, setCountFinalizados] = useState(0);
@@ -160,10 +158,7 @@ function DashboardPage() {
                 </div>
                 <button
                     className="btn-primary"
-                    onClick={() => {
-                        console.log("Abriendo modal..."); // Para que verifiques en consola
-                        setIsModalOpen(true);
-                    }}
+                    onClick={() => navigate(RUTA_LISTADO)}
                 >
                     <PlusCircle size={16} /> Crear Nuevo Torneo
                 </button>
@@ -278,9 +273,6 @@ function DashboardPage() {
 
             </div>
 
-            {isModalOpen && (
-                <CreateTournamentModal onClose={() => setIsModalOpen(false)} />
-            )}
         </div>
     );
 }

@@ -491,7 +491,7 @@
 .page-subtitle {
     color: #64748b;
     font-size: 14px;
-    marginTop: 4px;
+    margin-top: 4px;
 }
 
 .header-actions {
@@ -995,4 +995,113 @@ body {
   .stat-card__value { font-size: 22px; }
   .match-row__teams { justify-content: flex-start; }
   .match-row__badge { display: none; }
+}
+
+
+/*                         *******************************************************/
+    /**********************         COMPETENCIA (TORNEOS)          *********************/
+/*                         *******************************************************/
+
+.competencia-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.menu-competencia {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  position: sticky;
+  top: 16px;
+}
+
+.menu-competencia__titulo {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 6px 10px 10px;
+}
+
+.menu-competencia__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.menu-competencia__item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.menu-competencia__item.is-active {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.menu-competencia__item.is-disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+  background: none;
+}
+
+.menu-competencia__item.is-disabled:hover {
+  background: none;
+  color: #cbd5e1;
+}
+
+.menu-competencia__lock {
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .competencia-layout { grid-template-columns: 1fr; }
+  .menu-competencia { position: static; }
+}
+/*                         *******************************************************/
+    /**********************          FILA QUE ENTRA (DATATABLE)      *********************/
+/*                         *******************************************************/
+/* La fila entera entra a la competencia: sin botón "Entrar" compitiendo
+   con el gesto natural de hacer clic en el registro. */
+
+.fila-entrar {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.fila-entrar:hover > td {
+    background-color: #f0fdf4 !important;
+}
+
+.fila-entrar:focus-visible {
+    outline: 2px solid #16a34a;
+    outline-offset: -2px;
+}
+
+.fila-entrar__chevron {
+    color: #94a3b8;
+    vertical-align: middle;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.fila-entrar:hover .fila-entrar__chevron {
+    color: #16a34a;
+    transform: translateX(2px);
 }

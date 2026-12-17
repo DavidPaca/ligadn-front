@@ -33,13 +33,22 @@ const getChampionshipACById = async (championship_id) => {
 
 const createChampionship = async (data) => {
     try {
-       
         const response = await apiRest.post('/championship-create', data);
-        console.log("response CHAMPION SHIP SERVICE:", response);
-        alert("SERVICO");
         return response.data;
     } catch (error) {
         console.error("Error al crear campeonato:", error);
+        throw error;
+    }
+};
+
+// Cabecera de un campeonato: breadcrumb, contadores, unidades de competencia y next_step.
+// La respuesta viene envuelta en { data: {...} }: se desenvuelve aquí para que las páginas queden limpias.
+const getChampionshipContext = async (championship_id) => {
+    try {
+        const response = await apiRest.get(`/championship-context/${championship_id}`);
+        return response.data.data;
+    } catch (error) {
+        console.error("Error al obtener el contexto del campeonato:", error);
         throw error;
     }
 };
@@ -66,4 +75,4 @@ const deleteChampionship = async (championship_id) => {
     }
 };
 
-export {getChampionship, createChampionship, updateChampionship, deleteChampionship, getChampionshipAC, getChampionshipACById};
+export {getChampionship, createChampionship, updateChampionship, deleteChampionship, getChampionshipAC, getChampionshipACById, getChampionshipContext};

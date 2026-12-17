@@ -8,14 +8,14 @@ function Sidebar({ isOpen, toggleSidebar }) {
   // Inicializamos basado en la URL para que el submenú correspondiente aparezca abierto al cargar
   const [isEquiposOpen, setIsEquiposOpen] = useState(location.pathname.includes("equipos"));
   const [isVocaliaOpen, setIsVocaliaOpen] = useState(location.pathname.includes("vocalias"));
-  const [isChampionshipOpen, setIsChampionshipOpen] = useState(location.pathname.includes("championship"));
+  const [isChampionshipOpen, setIsChampionshipOpen] = useState(location.pathname.includes("/torneos"));
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(location.pathname.includes("categorias"));
   const [isPlayersOpen, setIsPlayersOpen] = useState(location.pathname.includes("jugadores"));
 
   useEffect(() => {
     const isInEquiposRoute = location.pathname.includes("equipos");
     const isInVocaliaRoute = location.pathname.includes("vocalias");
-    const isInChampionshipRoute = location.pathname.includes("championship");
+    const isInChampionshipRoute = location.pathname.includes("/torneos");
     const isInCategoriesRoute = location.pathname.includes("categorias");
 
     // Si salimos de una ruta, cerramos su submenú (Lógica asíncrona para evitar errores de renderizado)
@@ -37,7 +37,7 @@ function Sidebar({ isOpen, toggleSidebar }) {
   // Estados de "Padre Activo" para iluminar el botón principal si una subruta está activa
   const isParentActiveEquipos = location.pathname.includes("equipos") || isEquiposOpen;
   const isParentActiveVocalia = location.pathname.includes("vocalias") || isVocaliaOpen;
-  const isParentActiveChampionship = location.pathname.includes("championship") || isChampionshipOpen;
+  const isParentActiveChampionship = location.pathname.includes("/torneos") || isChampionshipOpen;
   const isParentActiveCategories = location.pathname.includes("categorias") || isCategoriesOpen;
   const isParentActivePlayers = location.pathname.includes("jugadores") || isPlayersOpen;
 
@@ -77,20 +77,13 @@ function Sidebar({ isOpen, toggleSidebar }) {
             </button>
 
             <div className={`submenu-container ${isChampionshipOpen ? "expanded" : ""}`}>
+              {/* Se mantiene resaltado también en las pantallas internas (categorías, competencia) */}
               <NavLink
-                to="/admin/torneos/torneos-activos" // Ruta corregida
-                className={({ isActive }) => isActive ? "sidebar-sublink active" : "sidebar-sublink"}
+                to="/admin/torneos/torneos-activos"
+                className={() => location.pathname.startsWith("/admin/torneos") ? "sidebar-sublink active" : "sidebar-sublink"}
               >
                 <List size={16} />
                 <span>Torneos Activos</span>
-              </NavLink>
-
-              <NavLink
-                to="/admin/torneos/torneos-activos" // Ruta corregida
-                className={({ isActive }) => isActive ? "sidebar-sublink active" : "sidebar-sublink"}
-              >
-                <History size={16} />
-                <span>Torneos Históricos</span>
               </NavLink>
             </div>
           </div>

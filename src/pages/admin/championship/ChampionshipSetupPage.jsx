@@ -1,172 +1,140 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Space, Tooltip, Select, Form, Card, Typography, InputNumber } from "antd";
-import { Edit, Trash2, Save, ArrowLeft, Layers } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Table, Button, Space, Tooltip, Select, Form, Card, Typography, InputNumber, Tag } from "antd";
+import { Edit, Trash2, Save, ChevronRight } from "lucide-react";
+import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
+
+import BreadcrumbTorneo from "../../../components/ui/BreadcrumbTorneo";
+import BotonAccion from "../../../components/ui/BotonAccion";
+import ModalEditarUnidad from "./ModalEditarUnidad";
 
 import { getCategories } from "../../../services/CategoriesService";
 import { getTournamentPhasesAll } from "../../../services/TournamentPhasesService";
-import { getChampionshipACById } from "../../../services/ChampionshipService";
-import { getChampionshipCategoriesByID } from "../../../services/ChampionshipCategoriesService";
-import { createChampionshipCategory, deleteChampionshipCategory } from "../../../services/ChampionshipCategoriesService";
+import { getChampionshipContext } from "../../../services/ChampionshipService";
+import { getChampionshipCategoriesByID, createChampionshipCategory, deleteChampionshipCategory } from "../../../services/ChampionshipCategoriesService";
+import { manejarErrorApi } from "../../../utils/apiErrors";
+import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
+import { requiereClasificados } from "../../../utils/formatoTorneo";
 
-const { Title } = Typography;
+const { Text } = Typography;
 
 const ChampionshipSetupPage = () => {
-    const { id } = useParams();
-    const navigate = useNavigate();
+    const { championshipId } = useParams();
+    const { irA } = useNavegacionTorneos();
     const [form] = Form.useForm();
-    // const [dataSource, setDataSource] = useState([]);
-    // --- ESTADOS PARA LA DATA DE LOS SERVICIOS ---
+
+    const [contexto, setContexto] = useState(null);
+    const [championshipCategories, setChampionshipCategories] = useState([]);
     const [categories, setCategories] = useState([]);
     const [phases, setPhases] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [championshipName, setChampionshipName] = useState("");
-    const [championshipCategories, setChampionshipCategories] = useState([]);
-    const [selectedCategoryID, setSelectedCategoryID] = useState(null);
-    // const [championshipCategoryID, setChampionshipCategoryID] = useState(null);
-    // const [championshipCategoriesID setChampionshipCategoriesID] = useState();
-    // const [championshipoCategoryID, setChampionshipoCategoryID] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+    const [selectedUnidad, setSelectedUnidad] = useState(null);
+    // "Cuántos clasifican a la eliminatoria" solo aplica a las fases que la
+    // incluyen — se decide mirando el texto de la fase elegida, porque el
+    // catálogo no trae un campo booleano para esto.
+    const faseElegida = Form.useWatch('tournament_phases_id', form);
+    const faseConEliminatoria = requiereClasificados(
+        phases.find(p => p.tournament_phases_id === faseElegida)?.details
+    );
+    const [isEditModalVisible, setIsEditModalVisible] = useState(false);
 
-
-    //////////// CATEGORIAS LISTAR ////////////
-    const CategoriesList = async () => {
+    /////////// CARGA COMPLETA DE LA PANTALLA ///////////
+    const PantallaCargar = async () => {
         try {
             setIsLoading(true);
-            const response = await getCategories();
-            console.log("response Categorias:", response);
-            const dataWithKeys = response.map(item => ({
-                ...item,
-                key: item.category_id
-            }));
-            setCategories(dataWithKeys);
-            setIsLoading(false);
-        } catch {
-            Swal.fire("Error", "No se pudieron cargar las categorías", "error");
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    //////////// TORNEOS LISTAR ////////////
-    const PhasesList = async () => {
-        try {
-            setIsLoading(true);
-            const response = await getTournamentPhasesAll();
-            console.log("response FASes:", response);
-            const dataWithKeys = response.map(item => ({
-                ...item,
-                key: item.tournament_phases_id
-            }));
-            setPhases(dataWithKeys);
-            setIsLoading(false);
-        } catch {
-            Swal.fire("Error", "No se pudieron cargar las fases", "error");
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    /////////// CHAMPIONATOS LISTAR ///////////
-    const ChampionshipList = async () => {
-        try {
-            setIsLoading(true);
-            const response = await getChampionshipACById(id);
-
-            // Como la data viene como [{...}], accedemos al índice 0
-            if (response && response.length > 0) {
-                setChampionshipName(response[0].name);
-            }
-
-            // Si necesitas llenar la tabla con algo que venga de ahí, mantén esto:
-            const dataWithKeys = response.map(item => ({
-                ...item,
-                key: item.championship_id
-            }));
-            console.log("DATA:", dataWithKeys);
-            // setDataSource(dataWithKeys); // Ojo: esto borraría lo que el usuario agregue manualmente
+            const [ctx, unidades, cats, fases] = await Promise.all([
+                getChampionshipContext(championshipId),
+                getChampionshipCategoriesByID(championshipId),
+                getCategories(),
+                getTournamentPhasesAll()
+            ]);
+            setContexto(ctx);
+            setChampionshipCategories(unidades.map(item => ({ ...item, key: item.championship_category_id })));
+            setCategories(cats.map(item => ({ ...item, key: item.category_id })));
+            setPhases(fases.map(item => ({ ...item, key: item.tournament_phases_id })));
         } catch (error) {
-            Swal.fire("Error", "No se pudo cargar el nombre del torneo", error);
+            manejarErrorApi(error, { titulo: "No se pudo cargar la configuración del torneo" });
         } finally {
             setIsLoading(false);
         }
     };
 
-    /////////// CHAMPIONSHIP-CATEGORIES LISTAR ///////////
-    const ChampionshipCategoriesList = async () => {
+    /////////// RECARGA TRAS CREAR / EDITAR / BORRAR ///////////
+    const UnidadesRecargar = async () => {
         try {
             setIsLoading(true);
-            // Enviamos el ID del campeonato. 
-            // Si 'selectedCategoryID' es null, el backend debería retornar todas las del torneo.
-            console.log("ID del campeonato:", id);
-            console.log("ID de la categoría seleccionada:", selectedCategoryID);
-            // const response = await getChampionshipCategoriesByID(id, selectedCategoryID);
-            const response = await getChampionshipCategoriesByID(id);
-
-            const dataWithKeys = response.map(item => ({
-                ...item,                              // ← aquí se copia category_id
-                key: item.championship_category_id
-            }));
-            setChampionshipCategories(dataWithKeys); // ← cada record tiene category_id
-            setSelectedCategoryID(null);
+            const [ctx, unidades] = await Promise.all([
+                getChampionshipContext(championshipId),
+                getChampionshipCategoriesByID(championshipId)
+            ]);
+            setContexto(ctx);
+            setChampionshipCategories(unidades.map(item => ({ ...item, key: item.championship_category_id })));
         } catch (error) {
-            console.error("Error cargando categorías del campeonato:", error);
+            manejarErrorApi(error, { titulo: "No se pudo actualizar el listado" });
         } finally {
             setIsLoading(false);
         }
     };
 
-    ///////////  CHAMPIONSHIP-CATEGORIES  INSERTAR ///////////
+    useEffect(() => {
+        PantallaCargar();
+    }, [championshipId]);
+
+    /////////// ASIGNAR CATEGORÍA AL CAMPEONATO ///////////
     const dataRowCreate = async (values) => {
         try {
-            setIsLoading(true);
+            setIsSaving(true);
+            const response = await createChampionshipCategory({
+                championship_id: Number(championshipId),
+                category_id: values.category_id,
+                tournament_phases_id: values.tournament_phases_id,
+                max_teams: values.max_teams,
+                // Solo tiene sentido si la fase elegida incluye eliminatoria;
+                // en las demás no se manda para no pisar una validación que
+                // no debería aplicar.
+                ...(faseConEliminatoria ? { qualifiers_count: values.qualifiers_count } : {})
+            });
+            form.resetFields();
+            UnidadesRecargar();
 
-            // Estructuramos la data para el servicio createChampionshipCategory
-            console.log("VALUES:", values);
-            console.log("Tournament Phases ID:", values.fase);
-            const dataToSave = {
-                championship_id: id,            // Importante: viene de useParams
-                category_id: values.categoria,  // Viene del Select
-                tournament_phases_id: values.fase, // Viene del Select
-                max_teams: values.max_teams,    // <--- NUEVO: Valor del InputNumber
-                start_date: null,               // Opcionales según tu form actual
-                end_date: null
-            };
-            console.log("Enviando a createChampionshipCategory:", dataToSave);
-            await createChampionshipCategory(dataToSave);
-            Swal.fire("¡Éxito!", "Categoría configurada correctamente", "success");
-            form.resetFields(); // Limpiar selectores
-            ChampionshipCategoriesList(); // Recargar la tabla
-
+            const result = await Swal.fire({
+                icon: "success",
+                title: "¡Éxito!",
+                text: response?.mensaje || "Categoría asignada al campeonato con éxito",
+                showCancelButton: true,
+                confirmButtonText: response?.next_step?.label || "Ir a la competencia",
+                cancelButtonText: "Seguir agregando categorías",
+                confirmButtonColor: "#10b981",
+                cancelButtonColor: "#3085d6"
+            });
+            if (result.isConfirmed) irA(response.next_step);
         } catch (error) {
-            console.error("No se pudo crear la categoría:", error);
-            Swal.fire("Error", "No se pudo guardar la configuración", "error");
+            manejarErrorApi(error, {
+                form,
+                campos: ['category_id', 'tournament_phases_id', 'max_teams', 'qualifiers_count'],
+                titulo: "No se pudo guardar la configuración"
+            });
         } finally {
-            setIsLoading(false);
+            setIsSaving(false);
         }
     };
 
-    /////////// ACTUALIZAR CHAMPIONSHIP-CATEGORIES ///////////
-    // const dataRowUpdate = async (values) => {
-    //     try {
-    //         // await updateChampionshipCategory(selectedCategoryID, values);
-    //         Swal.fire("¡Éxito!", "Categoría actualizada correctamente", "success");
-    //         setIsUpdateModalVisible(false);
-    //         updateForm.resetFields();
-    //         ChampionshipCategoriesList();
-    //     } catch {
-    //         console.error("No se pudo actualizar la categoría");
-    //     }
-    // };
+    /////////// MODAL DE EDICIÓN ///////////
+    const openEditModal = (record) => {
+        setSelectedUnidad(record);
+        setIsEditModalVisible(true);
+    };
 
-    /////////// ELIMINAR CHAMPIONSHIP-CATEGORIES ///////////
+    /////////// DESVINCULAR UNIDAD DE COMPETENCIA ///////////
     const dataRowDelete = async (championshipCategoryId) => {
         const result = await Swal.fire({
             title: "¿Estás seguro?",
-            text: "Se eliminará esta categoría de la configuración del torneo",
+            text: "Se desvinculará esta categoría de la configuración del torneo",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
             confirmButtonText: "Sí, eliminar",
             cancelButtonText: "Cancelar"
         });
@@ -174,146 +142,128 @@ const ChampionshipSetupPage = () => {
         if (result.isConfirmed) {
             try {
                 setIsLoading(true);
-                await deleteChampionshipCategory(championshipCategoryId);
-                Swal.fire("¡Eliminado!", "Registro borrado.", "success");
-                ChampionshipCategoriesList();
-            } catch {
-                Swal.fire("Error", "No se pudo eliminar", "error");
+                const response = await deleteChampionshipCategory(championshipCategoryId);
+                Swal.fire("¡Eliminado!", response?.mensaje || "Categoría desvinculada correctamente", "success");
+                UnidadesRecargar();
+            } catch (error) {
+                manejarErrorApi(error, { titulo: "No se pudo desvincular la categoría" });
             } finally {
                 setIsLoading(false);
             }
         }
     };
 
-    useEffect(() => {
-        CategoriesList();
-    }, []);
-    useEffect(() => {
-        PhasesList();
-    }, []);
-    useEffect(() => {
-        ChampionshipList();
-    }, []);
-    useEffect(() => {
-        ChampionshipCategoriesList();
-    }, []);
-
-    // /////////// COLUMNAS CORREGIDAS ///////////
     const columns = [
         {
+            // El backend ya arma el nombre: no se compone details + gender en el frontend
             title: 'Categoría',
-            key: 'category_details',
-            render: (_, record) => {
-                // Si el backend ya trae 'details' y 'gender' en 'record', úsalos directamente
-                // Si no, búscalo en la lista de categories cargada
-                const catInfo = categories.find(c => c.category_id === record.category_id);
-                const details = record.details || catInfo?.details || "Cargando...";
-                const gender = record.gender || catInfo?.gender;
-
-                const genderLabel = gender === 'M' ? 'Masculino' :
-                    gender === 'F' ? 'Femenino' : gender;
-
-                return `${details} - ${genderLabel}`;
-            },
+            dataIndex: 'display_name',
+            key: 'display_name',
+            render: (text) => <Text strong>{text}</Text>
         },
         {
             title: 'Fase de campeonato',
-            dataIndex: 'tournament_phase_details', // Ajusta según el campo que devuelva tu GET
-            key: 'tournament_phase_id',
-            render: (text, record) => {
-                // Si el backend no devuelve el nombre de la fase, búscalo por ID
-                if (text) return text;
-                const phaseInfo = phases.find(p => p.tournament_phase_id === record.tournament_phase_id);
-                return phaseInfo?.tournament_phase_id || "Sin definir";
-            }
+            dataIndex: 'tournament_phase_details',
+            key: 'tournament_phase_details',
+            render: (text, record) =>
+                text
+                || phases.find(p => p.tournament_phases_id === record.tournament_phases_id)?.details
+                || "Sin definir"
         },
         {
-            title: 'Número máximo de equipos',
-            dataIndex: 'max_teams',
-            key: 'max_teams',
-            render: (value) => {
-                // Validamos que exista un valor para evitar "Equipos undefined"
-                if (!value) return "0 equipos";
-
-                // Retornamos el número concatenado con la palabra
-                // Usamos una condicional simple para el plural/singular
-                const textoEquipo = value === 1 ? 'equipo' : 'equipos';
-                return `${value} ${textoEquipo}`;
-            }
+            title: 'Cupo',
+            key: 'cupo',
+            render: (_, record) => (
+                <Space>
+                    <Text>{record.teams_count} de {record.max_teams} equipos</Text>
+                    {record.is_full
+                        ? <Tag color="orange">Completo</Tag>
+                        : <Tag color="green">{record.slots_available} libres</Tag>}
+                </Space>
+            )
         },
         {
+            title: 'Partidos',
+            dataIndex: 'matches_count',
+            key: 'matches_count',
+            render: (value) => <Tag color="blue">{value ?? 0}</Tag>
+        },
+        {
+            // Ya no hay botón "Entrar": la fila entera entra a la competencia y el
+            // chevron lo anuncia. Un botón dentro de la fila competía con ese gesto
+            // y llenaba la columna de acciones de controles que hacían lo mismo.
             title: 'Acciones',
             key: 'acciones',
+            align: 'right',
             render: (_, record) => (
-                <Space size="middle">
-                    <Tooltip title="Configurar Clasificacion y Rankings">
-                        <Button
-                            type="text"
-                            style={{ color: '#1890ff' }}
-                            icon={<Layers size={16} />}
-                        />
+                // Sin stopPropagation, editar o eliminar dispararía también la
+                // navegación de la fila
+                <Space size="small" onClick={(e) => e.stopPropagation()}>
+                    <Tooltip title="Editar fase y cupo">
+                        <Button type="text" icon={<Edit size={16} />} onClick={() => openEditModal(record)} />
                     </Tooltip>
-                    <Tooltip title="Editar">
-                        <Button
-                            type="text"
-                            icon={<Edit size={16} />}
-                        />
+
+                    <Tooltip
+                        title={record.can_delete
+                            ? "Eliminar"
+                            : "No se puede desvincular: tiene partidos registrados o es la única competencia de un torneo único"}
+                    >
+                        {/* El span es necesario: antd no dispara tooltips sobre botones deshabilitados */}
+                        <span>
+                            <Button
+                                type="text"
+                                danger
+                                disabled={!record.can_delete}
+                                icon={<Trash2 size={16} />}
+                                onClick={() => dataRowDelete(record.championship_category_id)}
+                            />
+                        </span>
                     </Tooltip>
-                    <Tooltip title="Eliminar">
-                        <Button
-                            type="text"
-                            danger
-                            icon={<Trash2 size={16} />}
-                            onClick={() => dataRowDelete(record.championship_category_id)}
-                            setChampionshipoCategoryID={record.championship_category_id}
-                        />
+
+                    <Tooltip title={record.primary_action?.label || 'Entrar a la competencia'}>
+                        <ChevronRight size={18} className="fila-entrar__chevron" />
                     </Tooltip>
                 </Space>
-            ),
-        },
+            )
+        }
     ];
 
-
     return (
-        <div style={{ padding: '24px' }}>
-            <Button
-                icon={<ArrowLeft size={16} />}
-                onClick={() => navigate(-1)}
-                style={{ marginBottom: 16 }}
-            > Volver </Button>
+        <div className="equipos-page">
+            <BreadcrumbTorneo items={contexto?.breadcrumb} />
 
-            <Card
-                title={
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Title level={4} style={{ margin: 0, color: '#595959', fontWeight: 400 }}>
-                            Configuración de:
-                        </Title>
-                        <Title level={4} style={{ margin: 0, color: '#1890ff', fontWeight: 600 }}>
-                            {championshipName || "Cargando..."} : {id}
-                        </Title>
-                    </div>
-                }
-            >
-                <Form form={form} layout="vertical" onFinish={dataRowCreate} loading={isLoading}>
-                    <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end' }}>
+            <div className="page-header-container">
+                <div className="header-text">
+                    <h1 className="page-title">{contexto?.name || "Cargando..."}</h1>
+                    <p className="page-subtitle">
+                        {contexto?.type_label} · {contexto?.totals?.categorias ?? 0} categorías ·{' '}
+                        {contexto?.totals?.equipos ?? 0} equipos · {contexto?.totals?.partidos ?? 0} partidos
+                    </p>
+                </div>
+                <div className="header-actions">
+                    <BotonAccion nav={{ action: 'go_championships', label: 'Volver a Torneos' }} />
+                </div>
+            </div>
+
+            <Card title="Agregar categoría al campeonato">
+                <Form form={form} layout="vertical" onFinish={dataRowCreate}>
+                    <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
                         <Form.Item
-                            name="categoria"
+                            name="category_id"
                             label="Selecciona una categoría"
                             rules={[{ required: true, message: 'Requerido' }]}
-                            style={{ flex: 1 }}
+                            style={{ flex: 1, minWidth: 220 }}
                         >
                             <Select
                                 placeholder="Seleccione categoría"
                                 showSearch
-                                // optionFilterProp="label"
-                                // IMPORTANTE: Asegúrate de que el mapeo devuelva un objeto limpio
+                                optionFilterProp="label"
                                 options={categories.map(category => {
-                                    console.log("CATEGORY ID:", category.category_id);
-                                    const genderLabel = category.gender === 'M' ? 'Masculino' :
-                                        category.gender === 'F' ? 'Femenino' :
-                                            category.gender;
+                                    const genderLabel = category.gender === 'M' ? 'Masculino'
+                                        : category.gender === 'F' ? 'Femenino'
+                                            : category.gender;
                                     return {
-                                        value: category.category_id, // Debe ser un string o number único
+                                        value: category.category_id,
                                         label: `${category.details} - ${genderLabel}`
                                     };
                                 })}
@@ -321,14 +271,15 @@ const ChampionshipSetupPage = () => {
                         </Form.Item>
 
                         <Form.Item
-                            name="fase"
+                            name="tournament_phases_id"
                             label="Fase de campeonato"
                             rules={[{ required: true, message: 'Requerido' }]}
-                            style={{ flex: 1 }}
+                            style={{ flex: 1, minWidth: 220 }}
                         >
                             <Select
                                 placeholder="Seleccione fase"
                                 showSearch
+                                optionFilterProp="label"
                                 options={phases.map(phase => ({
                                     value: phase.tournament_phases_id,
                                     label: phase.details || 'Fase sin nombre'
@@ -339,18 +290,32 @@ const ChampionshipSetupPage = () => {
                         <Form.Item
                             name="max_teams"
                             label="Número máximo de equipos"
-                            rules={[{ required: true, message: 'Requerido' }]}
-                            style={{ flex: 1 }}
+                            rules={[
+                                { required: true, message: 'Requerido' },
+                                { type: 'number', min: 2, message: 'Mínimo 2 equipos' }
+                            ]}
+                            style={{ flex: 1, minWidth: 180 }}
                         >
-                            <InputNumber
-                                min={1}
-                                placeholder="Ej: 16"
-                                style={{ width: '100%' }}
-                            />
+                            <InputNumber min={2} placeholder="Ej: 16" style={{ width: '100%' }} />
                         </Form.Item>
 
+                        {faseConEliminatoria && (
+                            <Form.Item
+                                name="qualifiers_count"
+                                label="Equipos que clasifican a la eliminatoria"
+                                rules={[
+                                    { required: true, message: 'Indique cuántos equipos clasifican' },
+                                    { type: 'number', min: 2, message: 'Mínimo 2 equipos' }
+                                ]}
+                                extra="No hace falta que sea 4, 8 o 16: con un número impar, los mejores ubicados pasan directo a la siguiente ronda."
+                                style={{ flex: 1, minWidth: 220 }}
+                            >
+                                <InputNumber min={2} placeholder="Ej: 8" style={{ width: '100%' }} />
+                            </Form.Item>
+                        )}
+
                         <Form.Item>
-                            <Button type="primary" htmlType="submit" icon={<Save size={18} />} style={{ marginRight: 16 }}>
+                            <Button type="primary" htmlType="submit" loading={isSaving} icon={<Save size={18} />}>
                                 Guardar
                             </Button>
                         </Form.Item>
@@ -360,10 +325,35 @@ const ChampionshipSetupPage = () => {
                 <Table
                     dataSource={championshipCategories}
                     columns={columns}
+                    loading={isLoading}
                     style={{ marginTop: 24 }}
-                    locale={{ emptyText: 'No hay configuraciones guardadas' }}
+                    pagination={{ pageSize: 10, responsive: true, showSizeChanger: false }}
+                    scroll={{ x: 'max-content' }}
+                    locale={{ emptyText: 'No hay categorías configuradas para este torneo' }}
+                    rowClassName="fila-entrar"
+                    onRow={(record) => ({
+                        onClick: () => irA(record.primary_action),
+                        // Con teclado la fila también tiene que ser alcanzable
+                        tabIndex: 0,
+                        onKeyDown: (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                irA(record.primary_action);
+                            }
+                        }
+                    })}
                 />
             </Card>
+
+            <ModalEditarUnidad
+                open={isEditModalVisible}
+                unidad={selectedUnidad}
+                onClose={() => setIsEditModalVisible(false)}
+                onSaved={() => {
+                    setIsEditModalVisible(false);
+                    UnidadesRecargar();
+                }}
+            />
         </div>
     );
 };

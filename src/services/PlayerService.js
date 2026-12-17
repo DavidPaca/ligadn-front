@@ -33,4 +33,14 @@ const createPlayer = async (data) => {
     }
 };
 
-export {getAllPlayer, createPlayer, getPlayerbyTeam};
+const updatePlayer = async (player_id, data) => {
+    try {
+        const response = await apiRest.post(`/player-update/${player_id}`, data);
+        return response.data;
+    } catch (error) {
+        console.error("Error al actualizar jugador:", error);
+        throw error;
+    }
+};
+
+export {getAllPlayer, createPlayer, getPlayerbyTeam, updatePlayer};
