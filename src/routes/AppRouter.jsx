@@ -28,6 +28,7 @@ import ConfiguracionPage from "../pages/competencia/configuracion/ConfiguracionP
 
 /////////// CONFIGURACIÓN Y SEGURIDAD ///////////
 import UsuariosPage from "../pages/admin/configuracion/UsuariosPage";
+import ConceptosPage from "../pages/admin/configuracion/ConceptosPage";
 import ProtectedRoute from "./ProtectedRoute";
 
 const AppRouter = () => {
@@ -77,6 +78,7 @@ const AppRouter = () => {
                     </Route>
 
                     <Route path="configuracion">
+                        <Route path="conceptos" element={<ConceptosPage />} />
                         <Route path="usuarios" element={<ProtectedRoute permiso="usuarios.editar"><UsuariosPage /></ProtectedRoute>} />
                     </Route>
                 </Route>

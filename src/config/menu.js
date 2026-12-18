@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, History, List, Trophy, UserCog, UserPlus, Settings, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Users, History, List, Trophy, UserCog, UserPlus, Settings, ShieldCheck, Receipt } from "lucide-react";
 
 /**
  * Menú del sidebar de la LIGA.
@@ -8,6 +8,8 @@ import { LayoutDashboard, Users, History, List, Trophy, UserCog, UserPlus, Setti
  *   Sin `permiso`, lo ven todos los usuarios con sesión (todos pueden ver todo).
  * - Un menú padre sin hijos visibles no se muestra.
  * El sidebar de la COMPETENCIA lo arma el backend (detalle.menu).
+ * Vocalía salió de este menú: sus valores ahora están en Configuración > Conceptos de cobro
+ * y en las Tarifas de cada competencia (Fase 2).
  */
 export const menuLiga = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "/admin/dashboard" },
@@ -33,13 +35,6 @@ export const menuLiga = [
         ],
     },
     {
-        key: "vocalias", label: "Vocalía", icon: UserCog, match: "/admin/vocalias",
-        children: [
-            { label: "Lista Activa", icon: List, to: "/admin/vocalias/lista" },
-            { label: "Lista Histórica", icon: History, to: "/admin/vocalias/historico" },
-        ],
-    },
-    {
         key: "categorias", label: "Categorías", icon: List, match: "/admin/categorias",
         children: [
             { label: "Lista Activa", icon: List, to: "/admin/categorias/categorias-activas" },
@@ -48,6 +43,7 @@ export const menuLiga = [
     {
         key: "configuracion", label: "Configuración", icon: Settings, match: "/admin/configuracion",
         children: [
+            { label: "Conceptos de cobro", icon: Receipt, to: "/admin/configuracion/conceptos" },
             { label: "Usuarios y roles", icon: ShieldCheck, to: "/admin/configuracion/usuarios", permiso: "usuarios.editar" },
         ],
     },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import { Button, Card, Form, Select, InputNumber, Row, Col, Alert, Typography, Space } from "antd";
+import { useOutletContext, useParams } from "react-router-dom";
+import { Button, Card, Form, Select, InputNumber, Row, Col, Alert, Typography, Space, Tabs } from "antd";
 import { Save, Trash2, Settings } from "lucide-react";
 import Swal from "sweetalert2";
 
@@ -10,6 +10,8 @@ import { manejarErrorApi } from "../../../utils/apiErrors";
 import { useNavegacionTorneos } from "../../../utils/navegacionTorneos";
 import { requiereClasificados } from "../../../utils/formatoTorneo";
 import { useAuth } from "../../../context/AuthContext";
+import TarifasTab from "./TarifasTab";
+import ReglasTab from "./ReglasTab";
 
 const { Text } = Typography;
 
@@ -25,6 +27,7 @@ const ConfiguracionPage = () => {
     const puedeEditar = can('torneos.editar');
 
     const { detalle, recargarDetalle } = useOutletContext();
+    const { championshipId } = useParams();
     const { irA } = useNavegacionTorneos();
     const [form] = Form.useForm();
 
@@ -132,6 +135,14 @@ const ConfiguracionPage = () => {
                 </div>
             </div>
 
+            <Tabs
+                defaultActiveKey="competencia"
+                items={[
+                    {
+                        key: "competencia",
+                        label: "Competencia",
+                        children: (
+            <>
             <Card
                 title={<Space><Settings size={17} /> Competencia</Space>}
                 style={{ maxWidth: 760 }}
@@ -238,6 +249,21 @@ const ConfiguracionPage = () => {
                 </div>
             </Card>
             )}
+            </>
+                        ),
+                    },
+                    {
+                        key: "tarifas",
+                        label: "Tarifas",
+                        children: <TarifasTab championshipId={championshipId} unitId={detalle.championship_category_id} nombreCategoria={detalle.display_name} />,
+                    },
+                    {
+                        key: "reglas",
+                        label: "Reglas",
+                        children: <ReglasTab championshipId={championshipId} unitId={detalle.championship_category_id} nombreCategoria={detalle.display_name} />,
+                    },
+                ]}
+            />
         </>
     );
 };
