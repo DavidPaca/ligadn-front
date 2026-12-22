@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Empty, Spin, Tag, Tooltip, Typography, Space } from "antd";
-import { Trophy, Pencil, Clock, MapPin, Zap, Trash2 } from "lucide-react";
+import { Trophy, Pencil, Clock, MapPin, Zap, Trash2, FileText, RefreshCw } from "lucide-react";
 import Swal from "sweetalert2";
 
 import ModalPartido from "./ModalPartido";
+import EquipoVocal from "./EquipoVocal";
+import useHojasVocalia from "./useHojasVocalia";
 import EscudoEquipo from "../../../components/ui/EscudoEquipo";
 import { generateEliminatoria, getEliminatoria, deleteEliminatoria } from "../../../services/MatchService";
 import { manejarErrorApi } from "../../../utils/apiErrors";
@@ -28,7 +30,7 @@ const ETIQUETA_ESTADO = {
 // null: el rival todavía no existe, depende de quién gane el cruce anterior
 // (`home_from_match_id` / `away_from_match_id`). El ganador avanza solo desde
 // Vocalía cuando cierra el partido — acá no hay ninguna acción para eso.
-function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
+function LiguillaPanel({ detalle, equipos, equiposLiga = [], horarios, recargarDetalle }) {
     const { can } = useAuth();
     const puedeEditar = can('fixture.editar');
 
@@ -58,6 +60,17 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
             setIsLoading(false);
         }
     }, [unitId]);
+
+    /////////// HOJAS DE VOCALÍA ///////////
+    // Recarga sin spinner para no perder la posición en el cuadro
+    const recargarSinSpinner = async () => {
+        try {
+            setCuadro(await getEliminatoria(unitId));
+        } catch {
+            // si falla, el cuadro anterior sigue siendo válido
+        }
+    };
+    const hojas = useHojasVocalia({ puedeGenerar: puedeEditar, onCambios: recargarSinSpinner });
 
     useEffect(() => {
         cargar();
@@ -254,9 +267,39 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                                             <span><MapPin size={13} /> {p.field_number}</span>
                                         )}
                                         <Tag color={estado.color}>{estado.texto}</Tag>
+                                        {localDefinido && visitanteDefinido && (
+                                            <EquipoVocal
+                                                partido={p}
+                                                equiposLiga={equiposLiga}
+                                                puedeEditar={puedeEditar && !jugado}
+                                                onCambio={recargarSinSpinner}
+                                            />
+                                        )}
+                                        {p.sheet && (
+                                            <Tag color={p.sheet.digitized ? 'green' : 'cyan'}>Hoja {p.sheet.numero}</Tag>
+                                        )}
                                     </div>
 
                                     <div className="fixture-partido__acciones">
+                                        {localDefinido && visitanteDefinido && (p.sheet || (puedeEditar && !jugado)) && (
+                                            <Tooltip title={p.sheet ? `Ver hoja de vocalía N.º ${p.sheet.numero}` : 'Generar hoja de vocalía'}>
+                                                <Button
+                                                    type="text"
+                                                    icon={<FileText size={16} />}
+                                                    loading={hojas.generando(`p-${p.match_id}`)}
+                                                    onClick={() => hojas.verHojaPartido(p)}
+                                                />
+                                            </Tooltip>
+                                        )}
+                                        {puedeEditar && p.sheet && !p.sheet.digitized && !jugado && (
+                                            <Tooltip title="Regenerar la hoja (si cambió la lista de jugadores)">
+                                                <Button
+                                                    type="text"
+                                                    icon={<RefreshCw size={15} />}
+                                                    onClick={() => hojas.verHojaPartido(p, { regenerar: true })}
+                                                />
+                                            </Tooltip>
+                                        )}
                                         {puedeEditar && (
                                         <Tooltip title={p.can_edit === false
                                             ? 'El partido ya se jugó: se edita desde Vocalía'
@@ -297,6 +340,8 @@ function LiguillaPanel({ detalle, equipos, horarios, recargarDetalle }) {
                 </div>
             </Card>
             )}
+
+            {hojas.visorPdf}
 
             <ModalPartido
                 open={modalAbierto}

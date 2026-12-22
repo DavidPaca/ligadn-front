@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Button, Card, Spin, Tag, Tooltip, Select, Segmented, Space, Typography, Empty, Alert } from "antd";
-import { ArrowLeft, Plus, Pencil, Trash2, CalendarDays, MapPin, Clock, AlertTriangle } from "lucide-react";
+import { Button, Card, Spin, Tag, Tooltip, Select, Segmented, Space, Typography, Empty, Alert, Dropdown } from "antd";
+import { ArrowLeft, Plus, Pencil, Trash2, CalendarDays, MapPin, Clock, AlertTriangle, FileText, Printer, RefreshCw, ChevronDown } from "lucide-react";
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 
 import PanelGenerar from "./PanelGenerar";
 import LiguillaPanel from "./LiguillaPanel";
 import ModalPartido from "./ModalPartido";
+import EquipoVocal from "./EquipoVocal";
+import useHojasVocalia from "./useHojasVocalia";
 import EscudoEquipo from "../../../components/ui/EscudoEquipo";
 import { getMatchesByCategory, deleteFixture, deleteMatch } from "../../../services/MatchService";
 import { getPlayingSchedules } from "../../../services/PlayingSchedulesService";
@@ -51,6 +53,8 @@ const FixturePage = () => {
 
     const [partidos, setPartidos] = useState([]);
     const [equipos, setEquipos] = useState([]);
+    // Todos los equipos de la liga: el equipo vocal puede ser cualquiera
+    const [equiposLiga, setEquiposLiga] = useState([]);
     const [horarios, setHorarios] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [filtroEquipo, setFiltroEquipo] = useState(null);
@@ -82,6 +86,7 @@ const FixturePage = () => {
 
             // Los equipos de los selects son los INSCRITOS, no los de la liga
             const globales = Array.isArray(equiposLiga) ? equiposLiga : [];
+            setEquiposLiga(globales.filter(e => !e.estado || e.estado === 'V'));
             setEquipos(inscripciones.map(i => {
                 const equipo = i.equipo || globales.find(e => Number(e.equipo_id) === Number(i.equipo_id));
                 return {
@@ -100,6 +105,12 @@ const FixturePage = () => {
     useEffect(() => {
         cargar();
     }, [cargar]);
+
+    /////////// HOJAS DE VOCALÍA ///////////
+    const hojas = useHojasVocalia({
+        puedeGenerar: puedeEditar,
+        onCambios: () => cargar({ conSpinner: false })
+    });
 
     const refrescar = async () => {
         setModalAbierto(false);
@@ -319,6 +330,7 @@ const FixturePage = () => {
                 <LiguillaPanel
                     detalle={detalle}
                     equipos={equipos}
+                    equiposLiga={equiposLiga}
                     horarios={horarios}
                     recargarDetalle={recargarDetalle}
                 />
@@ -479,6 +491,37 @@ const FixturePage = () => {
                                 </Tag>
                             </span>
                             <span className="fixture-fecha__meta">
+                                <Space.Compact size="small">
+                                    <Button
+                                        size="small"
+                                        icon={<Printer size={14} />}
+                                        loading={hojas.generando(JSON.stringify({ championship_category_id: unitId, round_number: fecha.round_number, stage: 'RE' }))}
+                                        onClick={() => hojas.imprimirFecha(unitId, fecha)}
+                                    >
+                                        Hojas de vocalía
+                                    </Button>
+                                    <Dropdown
+                                        trigger={['click']}
+                                        menu={{
+                                            items: [
+                                                { key: 'fecha', icon: <Printer size={14} />, label: `Hojas de la fecha ${fecha.round_number} (esta categoría)` },
+                                                {
+                                                    key: 'dia',
+                                                    icon: <CalendarDays size={14} />,
+                                                    disabled: !fecha.dia,
+                                                    label: fecha.dia
+                                                        ? `Hojas de todo el ${formatoDia(fecha.dia)} (todas las categorías)`
+                                                        : 'Hojas del día (la fecha no tiene día)'
+                                                }
+                                            ],
+                                            onClick: ({ key }) => key === 'dia'
+                                                ? hojas.imprimirDia(fecha.dia, fecha.partidos)
+                                                : hojas.imprimirFecha(unitId, fecha)
+                                        }}
+                                    >
+                                        <Button size="small" icon={<ChevronDown size={14} />} />
+                                    </Dropdown>
+                                </Space.Compact>
                                 {formatoDia(fecha.dia) || 'sin día asignado'}
                                 {fecha.completa && <Tag color="green" style={{ marginLeft: 8 }}>jugada</Tag>}
                                 {fecha.descansa && (
@@ -546,9 +589,41 @@ const FixturePage = () => {
                                             </span>
                                         )}
                                         <Tag color={estado.color}>{estado.texto}</Tag>
+                                        <EquipoVocal
+                                            partido={p}
+                                            equiposLiga={equiposLiga}
+                                            puedeEditar={puedeEditar && !jugado}
+                                            onCambio={() => cargar({ conSpinner: false })}
+                                        />
+                                        {p.sheet && (
+                                            <Tooltip title={`Impresa ${p.sheet.print_count} ${p.sheet.print_count === 1 ? 'vez' : 'veces'}${p.sheet.digitized ? ' · ya digitada' : ''}`}>
+                                                <Tag color={p.sheet.digitized ? 'green' : 'cyan'} icon={<FileText size={11} style={{ marginRight: 4, verticalAlign: -1 }} />}>
+                                                    Hoja {p.sheet.numero}
+                                                </Tag>
+                                            </Tooltip>
+                                        )}
                                     </div>
 
                                     <div className="fixture-partido__acciones">
+                                        {(p.sheet || (puedeEditar && !jugado)) && (
+                                            <Tooltip title={p.sheet ? `Ver hoja de vocalía N.º ${p.sheet.numero}` : 'Generar hoja de vocalía'}>
+                                                <Button
+                                                    type="text"
+                                                    icon={<FileText size={16} />}
+                                                    loading={hojas.generando(`p-${p.match_id}`)}
+                                                    onClick={() => hojas.verHojaPartido(p)}
+                                                />
+                                            </Tooltip>
+                                        )}
+                                        {puedeEditar && p.sheet && !p.sheet.digitized && !jugado && (
+                                            <Tooltip title="Regenerar la hoja (si cambió la lista de jugadores)">
+                                                <Button
+                                                    type="text"
+                                                    icon={<RefreshCw size={15} />}
+                                                    onClick={() => hojas.verHojaPartido(p, { regenerar: true })}
+                                                />
+                                            </Tooltip>
+                                        )}
                                         {puedeEditar && (<>
                                         <Tooltip title={p.can_edit === false
                                             ? 'El partido ya se jugó: se edita desde Vocalía'
@@ -619,6 +694,8 @@ const FixturePage = () => {
                 )}
             </Card>
             )}
+
+            {hojas.visorPdf}
 
             <ModalPartido
                 open={modalAbierto}
