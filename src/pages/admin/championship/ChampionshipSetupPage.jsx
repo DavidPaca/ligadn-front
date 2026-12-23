@@ -226,8 +226,14 @@ const ChampionshipSetupPage = () => {
                     </Tooltip>
                     </>)}
 
+                    {/* El grupo frena el clic (para editar/eliminar); la flecha entra por su cuenta */}
                     <Tooltip title={record.primary_action?.label || 'Entrar a la competencia'}>
-                        <ChevronRight size={18} className="fila-entrar__chevron" />
+                        <Button
+                            type="text"
+                            aria-label="Entrar a la competencia"
+                            icon={<ChevronRight size={18} className="fila-entrar__chevron" />}
+                            onClick={() => irA(record.primary_action)}
+                        />
                     </Tooltip>
                 </Space>
             )
