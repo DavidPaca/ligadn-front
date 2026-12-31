@@ -138,9 +138,7 @@ function EquiposPage() {
     const filtered = equiposData.filter(item =>
       item.nombre_completo.toLowerCase().includes(term) ||
       item.nombre_corto.toLowerCase().includes(term) ||
-      item.abrebiatura?.toLowerCase().includes(term) ||
-      (item.genre === 'M' && 'masculino'.includes(term)) ||
-      (item.genre === 'F' && 'femenino'.includes(term))
+      item.abrebiatura?.toLowerCase().includes(term)
     );
     setFilteredData(filtered);
   };

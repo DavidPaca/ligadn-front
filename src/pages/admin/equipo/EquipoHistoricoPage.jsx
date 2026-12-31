@@ -135,9 +135,7 @@ function EquiposPage() {
     const filtered = equiposData.filter(item =>
       item.nombre_completo.toLowerCase().includes(term) ||
       item.nombre_corto.toLowerCase().includes(term) ||
-      item.abrebiatura?.toLowerCase().includes(term) ||
-      (item.genre === 'M' && 'masculino'.includes(term)) ||
-      (item.genre === 'F' && 'femenino'.includes(term))
+      item.abrebiatura?.toLowerCase().includes(term)
     );
     setFilteredData(filtered);
   };
@@ -193,16 +191,6 @@ function EquiposPage() {
       dataIndex: 'abrebiatura',
       key: 'abrebiatura',
       render: (text) => <Tag color="blue">{text}</Tag>
-    },
-    {
-      title: 'Género',
-      dataIndex: 'genre',
-      key: 'genre',
-      render: (genre) => {
-        const color = genre === 'M' ? 'geekblue' : genre === 'F' ? 'pink' : 'default';
-        const texto = genre === 'M' ? 'Masculino' : genre === 'F' ? 'Femenino' : 'Sin definir';
-        return <Tag color={color}>{texto}</Tag>;
-      }
     },
     {
       title: 'Estado',
@@ -351,12 +339,6 @@ function EquiposPage() {
               </div>
             </Upload>
           </Form.Item>
-          <Form.Item name="genre" label="Género" rules={[{ required: true, message: 'Seleccione el género' }]}>
-            <Select placeholder="Seleccione género">
-              <Select.Option value="M">Masculino</Select.Option>
-              <Select.Option value="F">Femenino</Select.Option>
-            </Select>
-          </Form.Item>
         </Form>
       </Modal>
 
@@ -403,12 +385,6 @@ function EquiposPage() {
                 <div style={{ marginTop: 8 }}>Subir</div>
               </div>
             </Upload>
-          </Form.Item>
-          <Form.Item name="genre" label="Género" rules={[{ required: true, message: 'Seleccione el género' }]}>
-            <Select placeholder="Seleccione género">
-              <Select.Option value="M">Masculino</Select.Option>
-              <Select.Option value="F">Femenino</Select.Option>
-            </Select>
           </Form.Item>
           <Form.Item name="estado" label="Estado">
             <Select options={[{ value: 'V', label: 'ACTIVO' }, { value: 'E', label: 'INACTIVO' }]} />

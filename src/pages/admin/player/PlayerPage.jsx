@@ -22,7 +22,6 @@ function PlayerPage() {
     const [buscando, setBuscando] = useState(false);
     const [equipos, setEquipos] = useState([]);
     const [persona, setPersona] = useState(null); // resultado de la búsqueda por cédula
-    const genero = Form.useWatch('genre', form);
     const nacimiento = Form.useWatch('birthdate', form);
 
     useEffect(() => {
@@ -31,8 +30,8 @@ function PlayerPage() {
             .catch((error) => manejarErrorApi(error, { titulo: 'No se pudieron cargar los equipos' }));
     }, []);
 
-    // Solo equipos activos del género elegido
-    const equiposFiltrados = equipos.filter((eq) => eq.estado !== 'E' && (!genero || eq.genre === genero));
+    // Equipos activos. El equipo no tiene género: lo pone la categoría del campeonato
+    const equiposFiltrados = equipos.filter((eq) => eq.estado !== 'E');
 
     const buscarCedula = async () => {
         const ci = (form.getFieldValue('ci') || '').trim();
@@ -120,7 +119,6 @@ function PlayerPage() {
                                     size="large"
                                     placeholder="Seleccione género"
                                     options={[{ value: 'M', label: 'Masculino' }, { value: 'F', label: 'Femenino' }]}
-                                    onChange={() => form.setFieldValue('equipo_id', undefined)}
                                 />
                             </Form.Item>
                         </Col>
@@ -153,8 +151,7 @@ function PlayerPage() {
                                     size="large"
                                     showSearch
                                     optionFilterProp="label"
-                                    placeholder={genero ? 'Seleccione equipo' : 'Primero seleccione el género'}
-                                    disabled={!genero}
+                                    placeholder="Seleccione equipo"
                                     options={equiposFiltrados.map((eq) => ({ value: eq.equipo_id, label: eq.nombre_completo }))}
                                 />
                             </Form.Item>

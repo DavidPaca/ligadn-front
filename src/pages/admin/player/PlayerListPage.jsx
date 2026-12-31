@@ -109,12 +109,10 @@ function PlayerListPage() {
     }
   };
 
-  const opcionesEquipo = (genero) => equipos
-    .filter((t) => t.estado !== "E" && (!genero || t.genre === genero))
-    .map((t) => ({
-      value: t.equipo_id,
-      label: `${t.nombre_completo} ${t.genre === "M" ? "[Masculino]" : t.genre === "F" ? "[Femenino]" : ""}`,
-    }));
+  // El equipo no tiene género: el género lo pone la categoría del campeonato
+  const opcionesEquipo = () => equipos
+    .filter((t) => t.estado !== "E")
+    .map((t) => ({ value: t.equipo_id, label: t.nombre_completo }));
 
   const columnas = [
     {
@@ -275,7 +273,7 @@ function PlayerListPage() {
             <Select
               showSearch
               optionFilterProp="label"
-              options={opcionesEquipo(traspasando?.genre).filter((o) => o.value !== traspasando?.equipo_id)}
+              options={opcionesEquipo().filter((o) => o.value !== traspasando?.equipo_id)}
             />
           </Form.Item>
           <Form.Item name="shirt_number" label="N.º de camiseta en el equipo nuevo" rules={[{ required: true, message: "Ingrese el número" }]}>

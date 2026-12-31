@@ -58,7 +58,7 @@ function DirigentesPage() {
 
   const opcionesEquipo = equipos
     .filter((t) => t.estado !== "E")
-    .map((t) => ({ value: t.equipo_id, label: `${t.nombre_completo} ${t.genre === "M" ? "[Masculino]" : t.genre === "F" ? "[Femenino]" : ""}` }));
+    .map((t) => ({ value: t.equipo_id, label: t.nombre_completo }));
 
   const abrirNuevo = () => {
     form.resetFields();
