@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Table, Button, Space, Tooltip, Tag, Typography, Input, Form, Modal, Popconfirm, Select, Avatar, DatePicker, InputNumber, Upload, Row, Col, message } from "antd";
 import { Edit, Trash2, Plus, ArrowRightLeft, User, ImagePlus } from "lucide-react";
 import dayjs from "dayjs";
@@ -25,7 +25,9 @@ function PlayerListPage() {
   const [equipos, setEquipos] = useState([]);
   const [jugadores, setJugadores] = useState([]);
   const [equipoFiltro, setEquipoFiltro] = useState(null);
-  const [busqueda, setBusqueda] = useState("");
+  // ?buscar=<cédula> llega desde "Ir a traspasar" del registro de jugadores
+  const [searchParams] = useSearchParams();
+  const [busqueda, setBusqueda] = useState(searchParams.get("buscar") || "");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [editando, setEditando] = useState(null);
@@ -174,7 +176,7 @@ function PlayerListPage() {
           <p className="page-subtitle">Jugadores vigentes de la liga · {filtrados.length} en la lista</p>
         </div>
         <div className="header-actions">
-          <Search className="search-input" placeholder="Buscar por cédula o nombre" allowClear onChange={(e) => setBusqueda(e.target.value)} />
+          <Search className="search-input" placeholder="Buscar por cédula o nombre" allowClear value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
           {puedeEditar && (
             <Button type="primary" className="btn-add-equipo" icon={<Plus size={18} />} onClick={() => navigate("/admin/jugadores/nuevo-jugador")}>
               Nuevo Jugador

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Form, Input, Select, DatePicker, InputNumber, Button, Card, Row, Col, Space, Upload, Alert, Spin } from 'antd';
-import { UserPlus, Users, IdCard, Calendar, Save, XCircle, Search, ImagePlus, Phone } from 'lucide-react';
+import { UserPlus, Users, IdCard, Calendar, Save, XCircle, Search, ImagePlus, Phone, ArrowRightLeft } from 'lucide-react';
 import dayjs from 'dayjs';
 import Swal from 'sweetalert2';
 import { getEquipo } from '../../../services/EquipoService';
@@ -22,6 +23,9 @@ function PlayerPage() {
     const [buscando, setBuscando] = useState(false);
     const [equipos, setEquipos] = useState([]);
     const [persona, setPersona] = useState(null); // resultado de la búsqueda por cédula
+    // Última cédula buscada: si el usuario escribe otra, se borra lo que se llenó con la anterior
+    const ciBuscada = useRef(null);
+    const navigate = useNavigate();
     const nacimiento = Form.useWatch('birthdate', form);
 
     useEffect(() => {
@@ -35,6 +39,14 @@ function PlayerPage() {
 
     const buscarCedula = async () => {
         const ci = (form.getFieldValue('ci') || '').trim();
+        if (ci === ciBuscada.current) return; // misma cédula: no se repite la búsqueda ni se pisan cambios
+
+        // Cédula distinta a la ya buscada: se limpia todo menos la cédula,
+        // para que no queden los datos de otra persona
+        if (ciBuscada.current !== null) {
+            form.resetFields(CAMPOS.filter((c) => c !== 'ci'));
+        }
+        ciBuscada.current = ci;
         setPersona(null);
         if (!cedulaValida(ci)) return; // la regla del campo ya muestra el error
         setBuscando(true);
@@ -63,13 +75,18 @@ function PlayerPage() {
         try {
             await createPlayer(aFormData(valores));
             Swal.fire('¡Jugador registrado!', `${valores.last_name} ${valores.name} quedó inscrito con el número ${valores.shirt_number}.`, 'success');
-            form.resetFields();
-            setPersona(null);
+            limpiar();
         } catch (error) {
             manejarErrorApi(error, { form, campos: CAMPOS, titulo: 'No se pudo registrar al jugador' });
         } finally {
             setIsLoading(false);
         }
+    };
+
+    const limpiar = () => {
+        form.resetFields();
+        setPersona(null);
+        ciBuscada.current = null;
     };
 
     const yaJuega = persona?.jugador_activo;
@@ -137,6 +154,14 @@ function PlayerPage() {
                                         : persona.dirige?.length
                                             ? `Es dirigente de: ${persona.dirige.map((d) => d.equipo).join(', ')}.`
                                             : undefined}
+                                    action={yaJuega && (
+                                        <Button
+                                            icon={<ArrowRightLeft size={16} />}
+                                            onClick={() => navigate(`/admin/jugadores/listar-jugadores?buscar=${encodeURIComponent(persona.ci || form.getFieldValue('ci'))}`)}
+                                        >
+                                            Ir a traspasar
+                                        </Button>
+                                    )}
                                 />
                             </Col>
                         )}
@@ -228,7 +253,7 @@ function PlayerPage() {
                     </Row>
 
                     <Space size="middle" style={{ marginTop: 16 }}>
-                        <Button size="large" icon={<XCircle size={16} />} onClick={() => { form.resetFields(); setPersona(null); }}>
+                        <Button size="large" icon={<XCircle size={16} />} onClick={limpiar}>
                             Limpiar
                         </Button>
                         <Button
